@@ -3,6 +3,7 @@
 import React, { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import NavBar from "@/src/components/NavBar";
+import { QuestionImage } from "@/src/components/QuestionImage";
 import {
   fetchAdminErrorReports,
   updateAdminReportStatus,
@@ -283,7 +284,13 @@ export default function AdminErrorReportsPage() {
 
               {selectedReport.question.imageUrl && (
                 <div className="p-2 border border-slate-800 rounded-lg bg-slate-900 flex justify-center">
-                  <img src={selectedReport.question.imageUrl} alt="Diagram" className="max-h-40 object-contain" />
+                  <QuestionImage
+                    imageUrl={selectedReport.question.imageUrl}
+                    examName={selectedReport.question.examName}
+                    year={selectedReport.question.shiftDate?.match(/\d{4}/)?.[0]}
+                    alt="Diagram"
+                    className="max-h-40 object-contain"
+                  />
                 </div>
               )}
 

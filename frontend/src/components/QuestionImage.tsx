@@ -1,6 +1,7 @@
 "use client";
 
-import React, { useState, useEffect } from "react";
+import { supabase } from "../lib/supabase";
+import React, { useState } from "react";
 
 interface QuestionImageProps {
   imageUrl?: string | null;
@@ -10,96 +11,63 @@ interface QuestionImageProps {
   className?: string;
 }
 
-const UTHO_UPLOADS_BASE = (process.env.NEXT_PUBLIC_UPLOADS_URL || "https://ilovestudy.in/uploads").replace(/\/$/, "");
+// The SDK encodes its path argument, so append individually encoded segments
+// to the public bucket URL to handle both raw filenames and stored URL paths.
+const bucketUrl = supabase.storage.from("QuestionBank").getPublicUrl("").data.publicUrl;
 
-/**
- * Robust candidate generator for QuestionBank images on Utho server
- */
+function encodePath(path: string): string {
+  return path.split("/").map(segment => {
+    try {
+      return encodeURIComponent(decodeURIComponent(segment));
+    } catch {
+      return encodeURIComponent(segment);
+    }
+  }).join("/");
+}
+
 export function getQuestionImageUrls(
   imageUrl: string,
   examName: string = "Jee Mains",
   year?: number | string | null
 ): string[] {
   if (!imageUrl) return [];
-  if (imageUrl.startsWith("data:")) return [imageUrl];
+  if (/^(data|blob):/i.test(imageUrl)) return [imageUrl];
 
-  // Instantly return local static assets under /ssc/, /ssc steno/, /papers/
-  if (
-    imageUrl.startsWith("/ssc/") || imageUrl.startsWith("ssc/") ||
-    imageUrl.startsWith("/ssc steno/") || imageUrl.startsWith("ssc steno/") ||
-    imageUrl.startsWith("/papers/") || imageUrl.startsWith("papers/")
-  ) {
-    return [imageUrl.startsWith("/") ? imageUrl : `/${imageUrl}`];
+  const legacy = imageUrl.match(/^(?:https?:)?\/\/(?:www\.)?ilovestudy\.in\/uploads\/QuestionBank\/(.+)$/i);
+  if (legacy) return [bucketUrl + encodePath(legacy[1].split(/[?#]/)[0])];
+
+  if (/^(?:https?:)?\/\//i.test(imageUrl)) {
+    // Preserve signed URLs, external images, and existing public URLs.
+    return [imageUrl.replace(/ /g, "%20")];
   }
 
-  // Handle full HTTP / HTTPS URLs
-  if (imageUrl.startsWith("http://") || imageUrl.startsWith("https://")) {
-    const supabaseRegex = /https:\/\/[a-z0-9-]+\.supabase\.co\/storage\/v1\/object\/public\/(QuestionBank|test-pdfs)\/(.+)/i;
-    const match = imageUrl.match(supabaseRegex);
-    if (match) {
-      const bucket = match[1];
-      const filePath = match[2];
-      return [encodeURI(`${UTHO_UPLOADS_BASE}/${bucket}/${filePath}`)];
-    }
-    return [imageUrl];
+  const path = imageUrl.replace(/^\/+/, "");
+  if (/^(ssc|ssc steno|papers)\//i.test(path)) return [`/${path}`];
+
+  const key = path.replace(/^(?:uploads\/|storage\/v1\/object\/public\/)?QuestionBank\//i, "");
+  if (key !== path) return [bucketUrl + encodePath(key)];
+  const filename = key.slice(key.lastIndexOf("/") + 1);
+  const exam = examName?.toLowerCase() || "";
+  let folder = "Jee Mains";
+  if (/^neetimages\//i.test(key) || exam.includes("neet") || /neet/i.test(filename)) folder = "NEET";
+  else if (/^ssc-cgl\/images\//i.test(key)) folder = "SSC CGL";
+  else if (exam.includes("advance")) folder = "Jee Advance";
+  else if (exam.includes("steno") || /sscstenographer/i.test(filename)) folder = "SSC Stenographer";
+  else if (exam.includes("chsl")) folder = "SSC CHSL";
+  else if (exam.includes("cgl") || /ssc/i.test(filename)) folder = "SSC CGL";
+  else if (exam.includes("gate") || /gate/i.test(filename)) folder = "Gate";
+
+  // Older paper records use web directories instead of Storage object keys.
+  const folderYear = year || (folder === "SSC CGL" ? "2024" : "2025");
+  const inferred = folder === "NEET" ? `NEET/${filename}` : `${folder}/${folderYear}/${filename}`;
+  const useInferred = !key.includes("/") || /^(neetimages|ssc-cgl\/images)\//i.test(key);
+  const keys = useInferred ? [inferred, key, filename] : [key, inferred, filename];
+  // Custom tests can reuse a bare diagram filename from an earlier paper.
+  if (exam === "custom tests" && key === filename && folder === "Jee Mains") {
+    keys.push(`Jee Mains/2025/${filename}`);
   }
-
-  const cleanPath = imageUrl.replace(/^\/+/, '');
-  let cleanFileName = cleanPath;
-  if (cleanFileName.includes("/")) {
-    const parts = cleanFileName.split("/");
-    cleanFileName = parts[parts.length - 1];
-  }
-
-  const lowerExam = (examName || "").toLowerCase();
-  const lowerUrl = imageUrl.toLowerCase();
-
-  let folderExam = "Jee Mains";
-  if (lowerExam.includes("advance")) folderExam = "Jee Advance";
-  else if (lowerExam.includes("ssc steno") || lowerExam.includes("stenographer") || lowerUrl.includes("sscstenographer")) folderExam = "SSC Stenographer";
-  else if (lowerExam.includes("ssc cgl") || lowerExam.includes("cgl") || lowerUrl.includes("ssc")) folderExam = "SSC CGL";
-  else if (lowerExam.includes("ssc chsl") || lowerExam.includes("chsl")) folderExam = "SSC CHSL";
-  else if (lowerExam.includes("neet") || lowerUrl.includes("neet")) folderExam = "NEET";
-  else if (lowerExam.includes("gate") || lowerUrl.includes("gate")) folderExam = "Gate";
-
-  const defaultYear = (lowerExam.includes("ssc") ? "2025" : "2025");
-  const folderYear = year ? String(year) : defaultYear;
-
-  const candidates: string[] = [];
-  const hasPathSlash = cleanPath.includes("/");
-
-  if (hasPathSlash) {
-    if (folderExam === "NEET" || cleanPath.startsWith("neetimages/")) {
-      candidates.push(`${UTHO_UPLOADS_BASE}/QuestionBank/NEET/${cleanFileName}`);
-      candidates.push(`${UTHO_UPLOADS_BASE}/QuestionBank/${cleanPath}`);
-    } else if (folderExam === "SSC Stenographer" || lowerUrl.includes("sscstenographer")) {
-      candidates.push(`${UTHO_UPLOADS_BASE}/QuestionBank/SSC Stenographer/${folderYear}/${cleanFileName}`);
-      candidates.push(`${UTHO_UPLOADS_BASE}/QuestionBank/${cleanPath}`);
-    } else {
-      candidates.push(`${UTHO_UPLOADS_BASE}/QuestionBank/${cleanPath}`);
-      candidates.push(`${UTHO_UPLOADS_BASE}/QuestionBank/${folderExam}/${folderYear}/${cleanFileName}`);
-    }
-    candidates.push(`${UTHO_UPLOADS_BASE}/QuestionBank/${cleanFileName}`);
-  } else {
-    if (folderExam === "NEET") {
-      candidates.push(`${UTHO_UPLOADS_BASE}/QuestionBank/NEET/${cleanFileName}`);
-    } else if (folderExam === "SSC Stenographer" || lowerUrl.includes("sscstenographer")) {
-      candidates.push(`${UTHO_UPLOADS_BASE}/QuestionBank/SSC Stenographer/${folderYear}/${cleanFileName}`);
-    } else {
-      candidates.push(`${UTHO_UPLOADS_BASE}/QuestionBank/${folderExam}/${folderYear}/${cleanFileName}`);
-    }
-    candidates.push(`${UTHO_UPLOADS_BASE}/QuestionBank/${cleanPath}`);
-  }
-
-  // Fallback to local static asset if needed
-  candidates.push(cleanPath.startsWith('/') ? cleanPath : `/${cleanPath}`);
-
-  // Safely URL-encode candidates (converting spaces like "Jee Mains" to "Jee%20Mains")
-  const safeCandidates = candidates.map((c) =>
-    c.startsWith("http://") || c.startsWith("https://") ? encodeURI(c) : c
-  );
-
-  return Array.from(new Set(safeCandidates));
+  const urls = keys.map(candidate => bucketUrl + encodePath(candidate));
+  return [...new Set(urls), `/${path}`];
 }
 
 /**
@@ -124,22 +92,16 @@ export const QuestionImage: React.FC<QuestionImageProps> = ({
   className = "max-h-72 object-contain",
 }) => {
   if (!imageUrl) return null;
-
-  const isDataUri = imageUrl.startsWith("data:");
   const candidates = getQuestionImageUrls(imageUrl, examName, year);
+  return <Diagram key={candidates[0]} candidates={candidates} alt={alt} className={className} />;
+};
 
-  const [candidateIndex, setCandidateIndex] = useState<number>(0);
-
-  useEffect(() => {
-    setCandidateIndex(0);
-  }, [imageUrl, examName, year]);
-
-  if (candidates.length === 0) return null;
-
-  const currentSrc = isDataUri ? imageUrl : (candidates[candidateIndex] || candidates[0]);
+function Diagram({ candidates, alt, className }: { candidates: string[]; alt: string; className: string }) {
+  const [candidateIndex, setCandidateIndex] = useState(0);
+  const currentSrc = candidates[candidateIndex] || candidates[0];
 
   const handleError = () => {
-    if (!isDataUri && candidateIndex < candidates.length - 1) {
+    if (candidateIndex < candidates.length - 1) {
       console.warn(
         `[QuestionImage] Failed to load image from (${currentSrc}). Trying next candidate (${candidates[candidateIndex + 1]}).`
       );
@@ -155,7 +117,7 @@ export const QuestionImage: React.FC<QuestionImageProps> = ({
       onError={handleError}
     />
   );
-};
+}
 
 export async function preloadExamImages(
   questions: Array<{ imageUrl?: string | null }>,
@@ -191,16 +153,11 @@ export async function preloadExamImages(
         resolve();
       };
 
+      let index = 0;
       img.onload = handleComplete;
       img.onerror = () => {
-        if (candidates.length > 1) {
-          const fallbackImg = new Image();
-          fallbackImg.onload = handleComplete;
-          fallbackImg.onerror = handleComplete;
-          fallbackImg.src = candidates[candidates.length - 1];
-        } else {
-          handleComplete();
-        }
+        if (++index < candidates.length) img.src = candidates[index];
+        else handleComplete();
       };
 
       img.src = candidates[0] || url;
