@@ -62,6 +62,13 @@ export function getQuestionImageUrls(
   const inferred = folder === "NEET" ? `NEET/${filename}` : `${folder}/${folderYear}/${filename}`;
   const useInferred = !key.includes("/") || /^(neetimages|ssc-cgl\/images)\//i.test(key);
   const keys = useInferred ? [inferred, key, filename] : [key, inferred, filename];
+  // Legacy GATE records omit both the year and paper directories.
+  if (key === filename || /^gate\/[^/]+$/i.test(key)) {
+    const cs = filename.match(/^q\d+_(cs\d+)_(\d{4})_gate\.svg$/i);
+    const me = filename.match(/^gate_(\d{4})_me_q\d+\.svg$/i);
+    if (cs) keys.unshift(`Gate/${cs[2]}/${cs[1].toUpperCase()}/${filename}`);
+    if (me) keys.unshift(`Gate/${me[1]}/ME/${filename}`);
+  }
   // Custom tests can reuse a bare diagram filename from an earlier paper.
   if (exam === "custom tests" && key === filename && folder === "Jee Mains") {
     keys.push(`Jee Mains/2025/${filename}`);
