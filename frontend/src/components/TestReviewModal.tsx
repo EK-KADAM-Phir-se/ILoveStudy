@@ -441,6 +441,9 @@ export const TestReviewModal: React.FC<TestReviewModalProps> = ({ attemptId, onC
                     ) : (
                       <div className="space-y-3">
                         <h4 className="text-xs font-bold text-slate-700 uppercase tracking-wider">Options &amp; Answer Key Analysis</h4>
+                        {activeQuestion.correctOption === "Dropped" && (
+                          <p>This question was dropped. All candidates receive full marks.</p>
+                        )}
                         
                         <div className="grid grid-cols-1 gap-2.5">
                           {[
@@ -452,7 +455,7 @@ export const TestReviewModal: React.FC<TestReviewModalProps> = ({ attemptId, onC
                             const cleanedVal = cleanText(opt.value);
                             const correctKeys = (activeQuestion.correctOption || "")
                               .toUpperCase()
-                              .split(";")
+                              .split(/;|\s+OR\s+/)
                               .map((k: string) => k.trim())
                               .filter(Boolean);
                             const isCorrectOption = correctKeys.includes(opt.key);

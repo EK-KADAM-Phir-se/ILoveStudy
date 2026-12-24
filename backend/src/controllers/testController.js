@@ -1,5 +1,6 @@
 const redisClient = require('../config/redis');
 const prisma = require("../lib/prisma");
+const checkAnswerKey = require("../lib/answerKey");
 // 1. Save mid-test question answer and current elapsed time to Redis cache
 exports.saveAnswerToCache = async (req, res) => {
   try {
@@ -129,8 +130,9 @@ exports.submitTest = async (req, res) => {
         isCorrect: false
       };
 
-      if (selectedOption !== undefined && selectedOption !== null && selectedOption.toString().trim() !== "") {
-        const userAns = selectedOption.toString().trim();
+      const keyResult = checkAnswerKey(q, selectedOption);
+      if (keyResult !== undefined || (selectedOption != null && selectedOption.toString().trim() !== "")) {
+        const userAns = String(selectedOption ?? "").trim();
         const correctOptKey = q.correctOption ? q.correctOption.toString().trim() : "A";
 
         // Determine if this is a numerical question
@@ -145,7 +147,9 @@ exports.submitTest = async (req, res) => {
         const targetNumeric = extractNumericValue(targetOptionText);
 
         let isCorrect = false;
-        if (isMsq) {
+        if (keyResult !== undefined) {
+          isCorrect = keyResult;
+        } else if (isMsq) {
           // MSQ: exact set match — all correct keys selected, no extra keys
           const correctSet = new Set(correctOptKey.toUpperCase().split(";").map(k => k.trim()).filter(Boolean));
           const userSet = new Set(userAns.toUpperCase().split(";").map(k => k.trim()).filter(Boolean));
@@ -634,9 +638,12 @@ exports.getAttemptReview = async (req, res) => {
         : null;
 
       let status = "Unattempted";
-      if (selectedOption !== null && selectedOption !== "") {
+      const keyResult = checkAnswerKey(q, selectedOption);
+      if (keyResult !== undefined || (selectedOption !== null && selectedOption !== "")) {
         if (savedInfo.isCorrect !== undefined) {
           status = savedInfo.isCorrect ? "Correct" : "Wrong";
+        } else if (keyResult !== undefined) {
+          status = keyResult ? "Correct" : "Wrong";
         } else {
           // Fallback evaluation if isCorrect is missing
           const correctOptKey = q.correctOption ? q.correctOption.toString().trim() : "A";

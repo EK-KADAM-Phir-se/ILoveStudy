@@ -13,18 +13,6 @@ import { isGuestUser } from "@/src/lib/authUtils";
 import { API_BASE_URL, fetchExamsCached } from "@/src/lib/apiConfig";
 
 /* ─────────────────────────── Static data ─────────────────────────── */
-const janExamDays = [22, 23, 24, 28, 29];
-
-const mainsPapersData: Record<number, { january?: string[]; february?: string[]; april?: string[] }> = {
-  2026: {
-    january: Array.from({ length: 10 }, (_, i) => {
-      const day = janExamDays[Math.floor(i / 2)];
-      return `${day} Jan - Shift ${i % 2 === 0 ? 1 : 2}`;
-    }),
-    april: Array.from({ length: 8 }, (_, i) => `25 Apr - Shift ${i % 2 === 0 ? 1 : 2}`),
-  },
-};
-
 const SUBJECT_TAGS = [
   { label: "Physics",     icon: <Atom size={12} />,        color: "bg-blue-50   text-blue-600   border-blue-100"   },
   { label: "Chemistry",   icon: <FlaskConical size={12} />, color: "bg-green-50  text-green-600  border-green-100"  },
@@ -72,7 +60,6 @@ function JeeExamPageContent() {
         s.name.includes("Wave Optics") || s.name.includes("Temp") || s.name.includes("Topic")
       ).map((s: any) => ({ name: s.name, id: s.id }));
     }
-    const staticNames = (mainsPapersData[year as number] as any)?.[attempt] || [];
     const dbMatched   = dbShifts.filter((s: any) => {
       const d = new Date(s.date);
       return typeof year === "number" && d.getUTCFullYear() === year &&
@@ -86,7 +73,6 @@ function JeeExamPageContent() {
     });
     const combined: { name: string; id?: string }[] = [];
     dbMatched.forEach((s: any)  => combined.push({ name: s.name, id: s.id }));
-    staticNames.forEach((n: string) => { if (!combined.some(c => c.name === n)) combined.push({ name: n }); });
     combined.sort((a, b) => {
       const n = (s: string) => { const m = s.match(/^(\d+)/); return m ? +m[1] : 999; };
       return n(a.name) - n(b.name);
@@ -111,6 +97,8 @@ function JeeExamPageContent() {
     setSelectedYear(year);
     if (year === "temp") {
       setActiveAttempt("temp");
+    } else if (year === 2026 && !isAdvanced) {
+      setActiveAttempt("april");
     } else if (year === 2022) {
       setActiveAttempt("june");
     } else if (year === 2021) {
@@ -186,11 +174,11 @@ function JeeExamPageContent() {
 
               {/* Meta */}
               <p className="text-gray-400 dark:text-slate-400 text-sm leading-relaxed">
-                {year === 2026 ? (
+                {isAdvanced && year === 2026 ? (
                   <span className="text-amber-500 font-semibold">Upcoming · Uploading soon</span>
                 ) : (
                   <>
-                    {total} papers
+                    {total} {total === 1 ? "paper" : "papers"}
                     {dbCount > 0 && (
                       <span className="text-emerald-500 font-semibold ml-1">· {dbCount} with answers</span>
                     )}
@@ -241,7 +229,7 @@ function JeeExamPageContent() {
                     {selectedYear === "temp" ? "🔥 Temp Section — Wave Optics Papers" : `${selectedYear} Papers`}
                   </h2>
                   <p className="text-xs text-gray-500 dark:text-slate-400">
-                    {selectedYear === 2026 || selectedYear === "2026" ? "Paper release schedule & availability" : selectedYear === "temp" ? "Select any of the 4 Wave Optics PYQ papers to attempt" : `${isAdvanced ? "JEE Advanced" : "JEE Mains"} — Select a paper to start`}
+                    {isAdvanced && selectedYear === 2026 ? "Paper release schedule & availability" : selectedYear === "temp" ? "Select any of the 4 Wave Optics PYQ papers to attempt" : `${isAdvanced ? "JEE Advanced" : "JEE Mains"} — Select a paper to start`}
                   </p>
                 </div>
               </div>
@@ -251,7 +239,7 @@ function JeeExamPageContent() {
             </div>
 
             <div className="px-6 py-5 space-y-4">
-              {selectedYear === 2026 || selectedYear === "2026" ? (
+              {isAdvanced && selectedYear === 2026 ? (
                 <div className="py-8 px-6 text-center space-y-4 bg-gradient-to-b from-indigo-50/50 via-white to-white dark:from-slate-900/50 dark:via-slate-950 dark:to-slate-950 rounded-2xl border border-indigo-100/80 dark:border-slate-800">
                   <div className="w-16 h-16 mx-auto bg-gradient-to-tr from-indigo-600 to-violet-500 text-white rounded-2xl flex items-center justify-center shadow-lg shadow-indigo-500/20">
                     <Clock size={32} />
@@ -329,6 +317,7 @@ function JeeExamPageContent() {
                   <div className="flex gap-2 flex-wrap">
                     {(["january", "february", "march", "april", "june", "july", "august", "temp"] as const)
                       .filter(attempt => {
+                        if (selectedYear === 2026) return attempt !== "temp" && getShifts(selectedYear, attempt).length > 0;
                         if (attempt === "temp") return tempShifts.length > 0;
                         if (selectedYear === 2021) return attempt === "august" || attempt === "july" || attempt === "february" || attempt === "march" || getShifts(selectedYear, attempt).length > 0;
                         if (selectedYear === 2022) return attempt === "june" || attempt === "july" || getShifts(selectedYear, attempt).length > 0;
