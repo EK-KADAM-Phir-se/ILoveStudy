@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useEffect, useState } from "react";
+import { fetchExamsCached } from "@/src/lib/apiConfig";
 import { useRouter } from "next/navigation";
 import {
   fetchProfile,
@@ -43,6 +44,7 @@ export default function GeneralDashboard() {
 
   // ── Mount guard (client-only work goes here) ──
   useEffect(() => {
+    void fetchExamsCached().catch(() => {});
     setMounted(true);
     const guestStatus = isGuestUser();
     setIsGuest(guestStatus);

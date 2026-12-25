@@ -1,12 +1,12 @@
 "use client";
 
-import React, { useState, useEffect, useMemo, Suspense } from "react";
+import React, { useState, useMemo, Suspense } from "react";
 import { useRouter } from "next/navigation";
 import NavBar from "../../../../components/NavBar";
 import Footer from "../../../../components/Footer";
 import GuestRestrictionModal from "@/src/components/GuestRestrictionModal";
 import { isGuestUser } from "@/src/lib/authUtils";
-import { API_BASE_URL, fetchExamsCached } from "@/src/lib/apiConfig";
+import { useExamShifts } from "@/src/lib/useExamShifts";
 
 function CalendarIcon({ className = "w-5 h-5" }: { className?: string }) {
   return (
@@ -56,30 +56,9 @@ const YEAR_CARDS_CONFIG = [
 function SscStenographerDashboardContent() {
   const router = useRouter();
   const [modalYear, setModalYear] = useState<number | null>(null);
-  const [dbShifts, setDbShifts] = useState<any[]>([]);
-  const [loading, setLoading] = useState<boolean>(true);
+  const { dbShifts, loading } = useExamShifts("SSC Stenographer");
   const [showGuestModal, setShowGuestModal] = useState<boolean>(false);
   const [activeDayFilter, setActiveDayFilter] = useState<string>("All Shifts");
-
-  useEffect(() => {
-    const fetchDbShifts = async () => {
-      try {
-        const data = await fetchExamsCached();
-        const stenoExam = data.find((e: any) => 
-          e.name && e.name.toLowerCase().includes("stenographer")
-        );
-        if (stenoExam && stenoExam.shifts) {
-          setDbShifts(stenoExam.shifts);
-        }
-      } catch (error) {
-        console.error("Error fetching SSC Stenographer exams:", error);
-      } finally {
-        setLoading(false);
-      }
-    };
-
-    fetchDbShifts();
-  }, []);
 
   const handleStartExam = (name: string, year: number, shiftId?: string) => {
     if (isGuestUser()) {

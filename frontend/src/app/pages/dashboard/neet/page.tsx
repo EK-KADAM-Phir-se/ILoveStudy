@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useEffect, Suspense } from "react";
+import React, { useState, Suspense } from "react";
 import { useRouter } from "next/navigation";
 import {
   FileText, Calendar, ArrowRight,
@@ -11,7 +11,7 @@ import Footer from "@/src/components/Footer";
 
 import GuestRestrictionModal from "@/src/components/GuestRestrictionModal";
 import { isGuestUser } from "@/src/lib/authUtils";
-import { API_BASE_URL, fetchExamsCached } from "@/src/lib/apiConfig";
+import { useExamShifts } from "@/src/lib/useExamShifts";
 
 const SUBJECT_TAGS = [
   { label: "Physics", icon: <Atom size={13} />, color: "bg-blue-50 dark:bg-blue-500/10 text-blue-700 dark:text-blue-400 border border-blue-200 dark:border-blue-500/20" },
@@ -30,9 +30,8 @@ const YEAR_CARDS_CONFIG = [
 
 function NeetExamPageContent() {
   const router = useRouter();
-  const [dbShifts, setDbShifts] = useState<any[]>([]);
+  const { dbShifts: shifts, loading } = useExamShifts("NEET");
   const [modalYear, setModalYear] = useState<number | null>(null);
-  const [loading, setLoading] = useState(true);
   const [showGuestModal, setShowGuestModal] = useState(false);
 
   const getShiftYear = (shift: any) => {
@@ -42,18 +41,7 @@ function NeetExamPageContent() {
     return isNaN(d.getTime()) ? 2023 : d.getUTCFullYear();
   };
 
-  useEffect(() => {
-    fetchExamsCached()
-      .then(data => {
-        const neet = data.find((e: any) => e.name === "NEET" || e.name.toLowerCase().includes("neet"));
-        if (neet?.shifts) {
-          const sorted = [...neet.shifts].sort((a: any, b: any) => getShiftYear(b) - getShiftYear(a));
-          setDbShifts(sorted);
-        }
-      })
-      .catch((err) => console.error("Error loading NEET exams:", err))
-      .finally(() => setLoading(false));
-  }, []);
+  const dbShifts = [...shifts].sort((a, b) => getShiftYear(b) - getShiftYear(a));
 
   const getShiftsForYear = (year: number) => {
     return dbShifts.filter((s: any) => {

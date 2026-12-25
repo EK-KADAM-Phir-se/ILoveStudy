@@ -2,6 +2,7 @@
 
 import React, { useEffect, useState } from 'react';
 import Link from 'next/link';
+import { fetchExamsCached } from "@/src/lib/apiConfig";
 import { useRouter } from 'next/navigation';
 import { isGuestUser } from '@/src/lib/authUtils';
 import { onAuthStateChanged } from 'firebase/auth';
@@ -12,6 +13,7 @@ export default function HomePage() {
   const [checkingAuth, setCheckingAuth] = useState(true);
 
   useEffect(() => {
+    void fetchExamsCached().catch(() => {});
     const token = typeof window !== 'undefined' ? localStorage.getItem('token') : null;
     const guestStatus = isGuestUser();
 

@@ -1,12 +1,12 @@
 "use client";
 
-import React, { useState, useEffect, useMemo, Suspense } from "react";
+import React, { useState, useMemo, Suspense } from "react";
 import { useRouter } from "next/navigation";
 import NavBar from "../../../../components/NavBar";
 import Footer from "../../../../components/Footer";
 import GuestRestrictionModal from "@/src/components/GuestRestrictionModal";
 import { isGuestUser } from "@/src/lib/authUtils";
-import { API_BASE_URL, fetchExamsCached } from "@/src/lib/apiConfig";
+import { useExamShifts } from "@/src/lib/useExamShifts";
 
 function CalendarIcon({ className = "w-5 h-5" }: { className?: string }) {
   return (
@@ -66,30 +66,11 @@ const YEAR_CARDS_CONFIG = [
 function SscCglDashboardContent() {
   const router = useRouter();
   const [modalYear, setModalYear] = useState<number | null>(null);
-  const [dbShifts, setDbShifts] = useState<any[]>([]);
-  const [loading, setLoading] = useState<boolean>(true);
+  const { dbShifts, loading } = useExamShifts("SSC CGL");
   const [showGuestModal, setShowGuestModal] = useState<boolean>(false);
   const [searchQuery, setSearchQuery] = useState<string>("");
   const [selectedYearFilter, setSelectedYearFilter] = useState<string>("All");
   const [activeMonthFilter, setActiveMonthFilter] = useState<string>("All");
-
-  useEffect(() => {
-    const fetchDbShifts = async () => {
-      try {
-        const data = await fetchExamsCached();
-        const sscExam = data.find((e: any) => e.name === "SSC CGL");
-        if (sscExam && sscExam.shifts) {
-          setDbShifts(sscExam.shifts);
-        }
-      } catch (error) {
-        console.error("Error fetching SSC CGL exams from backend:", error);
-      } finally {
-        setLoading(false);
-      }
-    };
-
-    fetchDbShifts();
-  }, []);
 
   const handleStartExam = (name: string, year: number, shiftId?: string) => {
     if (isGuestUser()) {

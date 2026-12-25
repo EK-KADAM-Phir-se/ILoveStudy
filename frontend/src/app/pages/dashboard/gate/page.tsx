@@ -1,20 +1,20 @@
 "use client";
 
-import React, { useState, useEffect } from "react";
+import React, { useState } from "react";
 import { useRouter } from "next/navigation";
 import { Cpu, ArrowRight, BookOpen, Layers, CheckCircle2, ShieldAlert } from "lucide-react";
 import NavBar from "../../../../components/NavBar";
 import Footer from "../../../../components/Footer";
 import GuestRestrictionModal from "@/src/components/GuestRestrictionModal";
 import { isGuestUser } from "@/src/lib/authUtils";
-import { API_BASE_URL, fetchExamsCached } from "@/src/lib/apiConfig";
+import { useExamShifts } from "@/src/lib/useExamShifts";
 
 export default function GateDashboard() {
   const router = useRouter();
   const [selectedBranch, setSelectedBranch] = useState<string>("CS");
   const [selectedYear, setSelectedYear] = useState<number>(2025);
   const [selectedShift, setSelectedShift] = useState<any | null>(null);
-  const [dbShifts, setDbShifts] = useState<any[]>([]);
+  const { dbShifts } = useExamShifts("GATE");
   const [showGuestModal, setShowGuestModal] = useState<boolean>(false);
 
   const branches = [
@@ -23,15 +23,6 @@ export default function GateDashboard() {
   ];
 
   const years = [2025, 2024];
-
-  useEffect(() => {
-    fetchExamsCached()
-      .then(data => {
-        const gate = data.find((e: any) => e.name && e.name.toLowerCase().includes("gate"));
-        if (gate?.shifts) setDbShifts(gate.shifts);
-      })
-      .catch(err => console.warn("Failed to load GATE shifts:", err));
-  }, []);
 
   const getGatePapers = () => {
     if (dbShifts.length > 0) {

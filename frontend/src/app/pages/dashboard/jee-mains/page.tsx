@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useEffect, Suspense } from "react";
+import React, { useState, Suspense } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import {
   FileText, Calendar, ArrowRight,
@@ -10,7 +10,7 @@ import NavBar from "../../../../components/NavBar";
 import Footer from "../../../../components/Footer";
 import GuestRestrictionModal from "@/src/components/GuestRestrictionModal";
 import { isGuestUser } from "@/src/lib/authUtils";
-import { API_BASE_URL, fetchExamsCached } from "@/src/lib/apiConfig";
+import { useExamShifts } from "@/src/lib/useExamShifts";
 
 /* ─────────────────────────── Static data ─────────────────────────── */
 const SUBJECT_TAGS = [
@@ -37,21 +37,12 @@ function JeeExamPageContent() {
   const examType  = searchParams.get("type") || "mains";
   const isAdvanced = examType === "advanced";
 
-  const [dbShifts,      setDbShifts]      = useState<any[]>([]);
+  const { dbShifts } = useExamShifts("JEE Main");
   const [selectedYear,  setSelectedYear]  = useState<number | string | null>(null);
   const [activeAttempt, setActiveAttempt] = useState<"january" | "february" | "march" | "april" | "june" | "july" | "august" | "temp">("january");
   const [showGuestModal, setShowGuestModal] = useState<boolean>(false);
 
   const years = Array.from({ length: 6 }, (_, i) => 2026 - i);
-
-  useEffect(() => {
-    fetchExamsCached()
-      .then(data => {
-        const jee = data.find((e: any) => e.name === "JEE Main");
-        if (jee?.shifts) setDbShifts(jee.shifts);
-      })
-      .catch(() => {});
-  }, []);
 
   /* ── helpers ── */
   const getShifts = (year: number | string, attempt: "january" | "february" | "march" | "april" | "june" | "july" | "august" | "temp") => {
