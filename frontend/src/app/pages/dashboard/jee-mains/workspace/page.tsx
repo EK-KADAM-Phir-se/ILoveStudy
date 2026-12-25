@@ -9,7 +9,8 @@ const TestReviewModal = dynamic(() => import('@/src/components/TestReviewModal')
   ssr: false,
 });
 import { LatexRenderer } from '../../../../components/LatexRenderer';
-import { QuestionImage, preloadExamImages } from '@/src/components/QuestionImage';
+import { ExamImageCheck, useExamImages } from '@/src/components/ExamImageCheck';
+import { QuestionImage } from '@/src/components/QuestionImage';
 import { ReportErrorButton } from '@/src/components/ReportErrorButton';
 import { NtaQuestionButton, type NtaQuestionStatus } from '@/src/components/NtaQuestionButton';
 import { API_BASE_URL } from '@/src/lib/apiConfig';
@@ -26,6 +27,7 @@ function TestWorkspacePageContent() {
   const year = parseInt(searchParams.get('year') || "2025", 10);
 
   const {
+    activeShiftId,
     questions,
     currentQuestionIndex,
     setCurrentQuestionIndex,
@@ -113,8 +115,7 @@ function TestWorkspacePageContent() {
   const [showPreCheck, setShowPreCheck] = useState<boolean>(true);
   const [internetStatus, setInternetStatus] = useState<'checking' | 'connected' | 'limited' | 'disconnected'>('checking');
   const [extensionStatus, setExtensionStatus] = useState<'checking' | 'clean' | 'warning'>('checking');
-  const [assetStatus, setAssetStatus] = useState<'checking' | 'ready'>('checking');
-  const [assetProgress, setAssetProgress] = useState<{ loaded: number; total: number }>({ loaded: 0, total: 0 });
+  const assets = useExamImages(questions, "Jee Mains", year, !loading && activeShiftId === shiftId);
   const [countdown, setCountdown] = useState<number | null>(null);
   const [detectedExts, setDetectedExts] = useState<string[]>([]);
   const [completedResult, setCompletedResult] = useState<any>(null);
@@ -215,19 +216,6 @@ function TestWorkspacePageContent() {
 
     setDetectedExts(detectedExtensions);
     setExtensionStatus(detectedExtensions.length > 0 ? 'warning' : 'clean');
-
-    // 3. Preload all question diagram images
-    setAssetStatus('checking');
-    try {
-      const res = await preloadExamImages(questions, "Jee Mains", year, (loaded, total) => {
-        setAssetProgress({ loaded, total });
-      });
-      setAssetProgress(res);
-      setAssetStatus('ready');
-    } catch (err) {
-      console.warn("Asset preloading encountered an error:", err);
-      setAssetStatus('ready');
-    }
   };
 
   useEffect(() => {
@@ -371,6 +359,7 @@ function TestWorkspacePageContent() {
 
 
   const startExamAndEnableFullscreen = () => {
+    if (!assets.ready) return;
     setCountdown(3);
     const timer = setInterval(() => {
       setCountdown((prev) => {
@@ -659,33 +648,7 @@ function TestWorkspacePageContent() {
               )}
             </div>
 
-            {/* Asset Preloader check card */}
-            <div className="bg-slate-50 border border-slate-200/90 p-4 sm:p-4.5 rounded-2xl flex items-center justify-between shadow-xs">
-              <div className="flex items-center space-x-4">
-                <div className={`p-2.5 rounded-xl border ${
-                  assetStatus === 'ready' ? 'bg-emerald-50 text-emerald-600 border-emerald-200' : 'bg-slate-100 text-slate-400 animate-pulse border-slate-200'
-                }`}>
-                  <svg className="h-6 w-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" />
-                  </svg>
-                </div>
-                <div>
-                  <h3 className="text-sm font-extrabold text-slate-900">Paper Diagrams &amp; Assets</h3>
-                  <p className="text-xs text-slate-600 font-medium">
-                    {assetStatus === 'checking'
-                      ? `Preloading question diagrams (${assetProgress.loaded}/${assetProgress.total})...`
-                      : `${assetProgress.total > 0 ? `${assetProgress.total} question diagrams cached & ready for instant 0ms viewing.` : 'No diagram images required for this paper.'}`}
-                  </p>
-                </div>
-              </div>
-              <div className="flex items-center">
-                {assetStatus === 'checking' ? (
-                  <span className="text-xs font-semibold text-slate-500 animate-pulse">Preloading...</span>
-                ) : (
-                  <span className="text-xs font-extrabold text-emerald-700 bg-emerald-50 px-3 py-1 rounded-full border border-emerald-200">Ready</span>
-                )}
-              </div>
-            </div>
+            <ExamImageCheck assets={assets} />
 
             {/* Fullscreen check card */}
             <div className="bg-slate-50 border border-slate-200/90 p-4 sm:p-4.5 rounded-2xl flex items-center justify-between shadow-xs">
@@ -708,8 +671,8 @@ function TestWorkspacePageContent() {
           {/* Action buttons */}
           <div className="flex space-x-4 pt-4 border-t border-slate-200">
             <button
-              onClick={runPreChecks}
-              disabled={internetStatus === 'checking' || extensionStatus === 'checking' || assetStatus === 'checking'}
+              onClick={() => { assets.retry(); runPreChecks(); }}
+              disabled={internetStatus === 'checking' || extensionStatus === 'checking' || countdown !== null}
               className="flex-1 bg-white hover:bg-slate-50 border border-slate-300 text-slate-700 font-extrabold py-3.5 px-4 rounded-2xl shadow-xs transition flex items-center justify-center space-x-2 cursor-pointer disabled:opacity-50"
             >
               <svg className="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -720,7 +683,7 @@ function TestWorkspacePageContent() {
             
             <button
               onClick={startExamAndEnableFullscreen}
-              disabled={internetStatus === 'disconnected' || countdown !== null}
+              disabled={!assets.ready || internetStatus === 'disconnected' || countdown !== null}
               className="flex-[2] bg-indigo-600 hover:bg-indigo-700 disabled:opacity-50 text-white font-extrabold py-3.5 px-6 rounded-2xl shadow-md transition flex items-center justify-center space-x-2 cursor-pointer"
             >
               <span>{countdown !== null ? `Starting in ${countdown}...` : 'Proceed & Start Exam \u2192'}</span>
@@ -1055,7 +1018,7 @@ function TestWorkspacePageContent() {
                 {activeQuestion.imageUrl && (
                   <div className="mt-4 border border-slate-200 rounded-lg p-2 sm:p-4 bg-slate-50 flex justify-center">
                     <QuestionImage
-                      imageUrl={activeQuestion.imageUrl}
+                      imageUrl={assets.source(activeQuestion.imageUrl)}
                       examName="Jee Mains"
                       year={year}
                       alt="Question Diagram"

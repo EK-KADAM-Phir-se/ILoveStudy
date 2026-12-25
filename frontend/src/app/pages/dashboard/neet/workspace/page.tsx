@@ -9,7 +9,8 @@ const TestReviewModal = dynamic(() => import('@/src/components/TestReviewModal')
   ssr: false,
 });
 import { LatexRenderer } from '../../../../components/LatexRenderer';
-import { QuestionImage, preloadExamImages } from '@/src/components/QuestionImage';
+import { ExamImageCheck, useExamImages } from '@/src/components/ExamImageCheck';
+import { QuestionImage } from '@/src/components/QuestionImage';
 import { ReportErrorButton } from '@/src/components/ReportErrorButton';
 import { NtaQuestionButton, type NtaQuestionStatus } from '@/src/components/NtaQuestionButton';
 import { API_BASE_URL } from '@/src/lib/apiConfig';
@@ -31,6 +32,7 @@ function NeetWorkspacePageContent() {
   const year = parseInt(searchParams.get('year') || "2023", 10);
 
   const {
+    activeShiftId,
     questions,
     currentQuestionIndex,
     setCurrentQuestionIndex,
@@ -117,8 +119,7 @@ function NeetWorkspacePageContent() {
   const [showPreCheck, setShowPreCheck] = useState<boolean>(true);
   const [internetStatus, setInternetStatus] = useState<'checking' | 'connected' | 'limited' | 'disconnected'>('checking');
   const [extensionStatus, setExtensionStatus] = useState<'checking' | 'clean' | 'warning'>('checking');
-  const [assetStatus, setAssetStatus] = useState<'checking' | 'ready'>('checking');
-  const [assetProgress, setAssetProgress] = useState<{ loaded: number; total: number }>({ loaded: 0, total: 0 });
+  const assets = useExamImages(questions, "NEET", year, !loading && activeShiftId === shiftId);
   const [countdown, setCountdown] = useState<number | null>(null);
   const [detectedExts, setDetectedExts] = useState<string[]>([]);
   const [completedResult, setCompletedResult] = useState<any>(null);
@@ -184,19 +185,6 @@ function NeetWorkspacePageContent() {
     }
     setDetectedExts(detectedExtensions);
     setExtensionStatus(detectedExtensions.length > 0 ? 'warning' : 'clean');
-
-    // 3. Preload all question diagram images
-    setAssetStatus('checking');
-    try {
-      const res = await preloadExamImages(questions, "NEET", year, (loaded, total) => {
-        setAssetProgress({ loaded, total });
-      });
-      setAssetProgress(res);
-      setAssetStatus('ready');
-    } catch (err) {
-      console.warn("Asset preloading error:", err);
-      setAssetStatus('ready');
-    }
   };
 
   useEffect(() => {
@@ -324,6 +312,7 @@ function NeetWorkspacePageContent() {
 
 
   const handleStartExamFlow = async () => {
+    if (!assets.ready) return;
     try {
       if (!document.fullscreenElement) {
         await document.documentElement.requestFullscreen();
@@ -554,29 +543,7 @@ function NeetWorkspacePageContent() {
           </div>
 
           <div className="space-y-4">
-            {/* 0. Diagrams & Assets Preloading Status */}
-            <div className="bg-slate-50 border border-slate-200/90 p-4 sm:p-4.5 rounded-2xl flex items-center justify-between shadow-xs">
-              <div className="flex items-center space-x-4">
-                <div className="p-2.5 rounded-xl border bg-purple-50 text-purple-600 border-purple-200">
-                  <Puzzle size={20} />
-                </div>
-                <div>
-                  <h3 className="text-sm font-extrabold text-slate-900">Paper Diagrams &amp; Assets</h3>
-                  <p className="text-xs text-slate-600 font-medium">
-                    {assetStatus === 'checking'
-                      ? `Preloading question diagrams (${assetProgress.loaded}/${assetProgress.total})...`
-                      : `${assetProgress.total > 0 ? `${assetProgress.total} question diagrams cached & ready for instant viewing.` : 'No diagram images required for this paper.'}`}
-                  </p>
-                </div>
-              </div>
-              <div>
-                {assetStatus === 'checking' ? (
-                  <span className="text-xs font-semibold text-slate-500 animate-pulse">Preloading...</span>
-                ) : (
-                  <span className="text-xs font-extrabold text-emerald-700 bg-emerald-50 px-3 py-1 rounded-full border border-emerald-200">Passed</span>
-                )}
-              </div>
-            </div>
+            <ExamImageCheck assets={assets} />
 
             {/* 1. Full Screen Mode Enforced */}
             <div className="bg-slate-50 border border-slate-200/90 p-4 sm:p-4.5 rounded-2xl flex items-center justify-between shadow-xs">
@@ -623,7 +590,8 @@ function NeetWorkspacePageContent() {
 
           <button
             onClick={handleStartExamFlow}
-            className="w-full py-4 rounded-2xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs sm:text-sm font-extrabold uppercase tracking-wider shadow-md transition flex items-center justify-center gap-2 cursor-pointer"
+            disabled={!assets.ready}
+            className="disabled:opacity-50 w-full py-4 rounded-2xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs sm:text-sm font-extrabold uppercase tracking-wider shadow-md transition flex items-center justify-center gap-2 cursor-pointer"
           >
             <Maximize2 size={16} />
             <span>Enter Full Screen &amp; Start NEET Exam</span>
@@ -842,7 +810,7 @@ function NeetWorkspacePageContent() {
                     {currentQ.imageUrl && (
                       <div className="mt-4 border border-slate-200 rounded-xl p-2 sm:p-4 bg-slate-50 flex justify-center">
                         <QuestionImage
-                          imageUrl={currentQ.imageUrl}
+                          imageUrl={assets.source(currentQ.imageUrl)}
                           examName="neet"
                           alt={`Question ${currentQuestionIndex + 1} Diagram`}
                           className="max-h-60 sm:max-h-72 max-w-full object-contain"

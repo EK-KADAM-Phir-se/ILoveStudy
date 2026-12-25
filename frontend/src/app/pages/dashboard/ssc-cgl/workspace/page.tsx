@@ -9,7 +9,8 @@ const TestReviewModal = dynamic(() => import('@/src/components/TestReviewModal')
   ssr: false,
 });
 import { LatexRenderer } from '../../../../components/LatexRenderer';
-import { QuestionImage, preloadExamImages } from '@/src/components/QuestionImage';
+import { ExamImageCheck, useExamImages } from '@/src/components/ExamImageCheck';
+import { QuestionImage } from '@/src/components/QuestionImage';
 import { ReportErrorButton } from '@/src/components/ReportErrorButton';
 import { API_BASE_URL } from '@/src/lib/apiConfig';
 
@@ -26,6 +27,37 @@ const PARTS: PartConfig[] = [
   { id: 'PART-D', partLabel: 'PART-D', subjectName: 'English Comprehension' }
 ];
 
+const cleanText = (str: string) => {
+  if (!str) return '';
+  return str
+    .replace(/Maths By Gagan Pratap Sir/gi, '')
+    .replace(/Click To Join Telegram - Maths By Gagan Pratap Sir/gi, '')
+    .replace(/Click To Join Telegram -/gi, '')
+    .replace(/Telegram -/gi, '')
+    .trim();
+};
+
+const checkIsImageOption = (val: string) => {
+  if (!val) return false;
+  const v = val.toLowerCase().trim();
+  return (
+    v.startsWith('data:image') ||
+    v.startsWith('http') ||
+    v.startsWith('/ssc') ||
+    v.startsWith('/images') ||
+    v.includes('/ssc/') ||
+    v.endsWith('.jpeg') ||
+    v.endsWith('.png') ||
+    v.endsWith('.jpg') ||
+    v.endsWith('.webp') ||
+    v.endsWith('.svg')
+  );
+};
+
+function optionImages(q: import('../../../../context/TestContext').Question) {
+  return [q.optionA, q.optionB, q.optionC, q.optionD].map(cleanText).filter(checkIsImageOption);
+}
+
 function SscTestWorkspaceContent() {
   const router = useRouter();
   const searchParams = useSearchParams();
@@ -34,6 +66,7 @@ function SscTestWorkspaceContent() {
   const year = parseInt(searchParams.get('year') || "2024", 10);
 
   const {
+    activeShiftId,
     questions,
     currentQuestionIndex,
     setCurrentQuestionIndex,
@@ -99,38 +132,11 @@ function SscTestWorkspaceContent() {
   const [showPreCheck, setShowPreCheck] = useState<boolean>(true);
   const [internetStatus, setInternetStatus] = useState<'checking' | 'connected' | 'limited' | 'disconnected'>('checking');
   const [extensionStatus, setExtensionStatus] = useState<'checking' | 'clean' | 'warning'>('checking');
-  const [assetStatus, setAssetStatus] = useState<'checking' | 'ready'>('checking');
-  const [assetProgress, setAssetProgress] = useState<{ loaded: number; total: number }>({ loaded: 0, total: 0 });
+  const assets = useExamImages(questions, isSteno ? "SSC Stenographer" : isChsl ? "SSC CHSL" : "SSC CGL", year, !loading && activeShiftId === shiftId, optionImages);
   const [detectedExts, setDetectedExts] = useState<string[]>([]);
   const [toastNotice, setToastNotice] = useState<string | null>(null);
   const [language, setLanguage] = useState<string>("English");
 
-  const cleanText = (str: string) => {
-    if (!str) return '';
-    return str
-      .replace(/Maths By Gagan Pratap Sir/gi, '')
-      .replace(/Click To Join Telegram - Maths By Gagan Pratap Sir/gi, '')
-      .replace(/Click To Join Telegram -/gi, '')
-      .replace(/Telegram -/gi, '')
-      .trim();
-  };
-
-  const checkIsImageOption = (val: string) => {
-    if (!val) return false;
-    const v = val.toLowerCase().trim();
-    return (
-      v.startsWith('data:image') ||
-      v.startsWith('http') ||
-      v.startsWith('/ssc') ||
-      v.startsWith('/images') ||
-      v.includes('/ssc/') ||
-      v.endsWith('.jpeg') ||
-      v.endsWith('.png') ||
-      v.endsWith('.jpg') ||
-      v.endsWith('.webp') ||
-      v.endsWith('.svg')
-    );
-  };
 
   // Overall time left: for Stenographer use examTimeLeft (2 hours), for others use section timers total
   const overallTimeLeft = isSteno ? examTimeLeft : Object.values(sectionTimeLeft).reduce((acc, curr) => acc + curr, 0);
@@ -202,18 +208,6 @@ function SscTestWorkspaceContent() {
 
     setDetectedExts(detectedExtensions);
     setExtensionStatus(detectedExtensions.length > 0 ? 'warning' : 'clean');
-
-    setAssetStatus('checking');
-    try {
-      const res = await preloadExamImages(questions, "SSC CGL", year, (loaded, total) => {
-        setAssetProgress({ loaded, total });
-      });
-      setAssetProgress(res);
-      setAssetStatus('ready');
-    } catch (err) {
-      console.warn("Asset preloading encountered an error:", err);
-      setAssetStatus('ready');
-    }
   };
 
   useEffect(() => {
@@ -342,6 +336,7 @@ function SscTestWorkspaceContent() {
   };
 
   const handleStartExamFromCheck = () => {
+    if (!assets.ready) return;
     setShowPreCheck(false);
     if (!document.fullscreenElement) {
       document.documentElement.requestFullscreen().catch(err => {
@@ -594,7 +589,7 @@ function SscTestWorkspaceContent() {
                 </div>
               </div>
               <button
-                onClick={runPreChecks}
+                onClick={() => { assets.retry(); runPreChecks(); }}
                 className="text-xs font-semibold text-blue-600 hover:text-blue-800"
               >
                 Re-check
@@ -610,15 +605,12 @@ function SscTestWorkspaceContent() {
                 <span>Browser Security &amp; Fullscreen</span>
                 <span className="font-bold text-emerald-600">PASSED</span>
               </div>
-              <div className="flex items-center justify-between p-3 rounded bg-slate-50 border border-slate-200">
-                <span>Diagram Images &amp; Assets</span>
-                <span className="font-bold text-emerald-600">{assetStatus === 'ready' ? 'READY' : 'PRELOADING...'}</span>
-              </div>
+              <ExamImageCheck assets={assets} />
             </div>
 
             <button
               onClick={handleStartExamFromCheck}
-              disabled={assetStatus === 'checking'}
+              disabled={!assets.ready}
               className="w-full bg-blue-600 hover:bg-blue-700 disabled:opacity-50 text-white font-bold py-2.5 px-4 rounded shadow transition"
             >
               Start {examTitle} (Fullscreen) →
@@ -911,7 +903,7 @@ function SscTestWorkspaceContent() {
                 {currentQuestion.imageUrl && (
                   <div className="my-3 border border-slate-200 rounded p-3 bg-slate-50 flex justify-start">
                     <QuestionImage
-                      imageUrl={currentQuestion.imageUrl}
+                      imageUrl={assets.source(currentQuestion.imageUrl)}
                       examName={isSteno ? "SSC Stenographer" : isChsl ? "SSC CHSL" : "SSC CGL"}
                       year={year}
                       alt="Question Figure"
@@ -950,7 +942,7 @@ function SscTestWorkspaceContent() {
                         <div className="flex-1">
                           {isImg ? (
                             <QuestionImage
-                              imageUrl={cleanedOptText}
+                              imageUrl={assets.source(cleanedOptText)}
                               examName={isSteno ? "SSC Stenographer" : isChsl ? "SSC CHSL" : "SSC CGL"}
                               year={year}
                               alt={`Option ${key}`}

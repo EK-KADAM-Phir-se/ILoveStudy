@@ -8,7 +8,8 @@ import {
   submitStudentTest,
   OrgQuestion
 } from "@/src/lib/orgApi";
-import { QuestionImage, preloadExamImages } from "@/src/components/QuestionImage";
+import { ExamImageCheck, useExamImages } from '@/src/components/ExamImageCheck';
+import { QuestionImage } from "@/src/components/QuestionImage";
 import {
   Clock, CheckCircle, AlertTriangle, ArrowLeft, ArrowRight,
   Maximize2, Minimize2, Bookmark, RotateCcw, Send, Building2,
@@ -37,8 +38,7 @@ function OrgWorkspaceContent() {
   const [showAutoSubmitModal, setShowAutoSubmitModal] = useState(false);
 
   // Asset Preloading State
-  const [assetStatus, setAssetStatus] = useState<'checking' | 'ready'>('checking');
-  const [assetProgress, setAssetProgress] = useState<{ loaded: number; total: number }>({ loaded: 0, total: 0 });
+  const assets = useExamImages(questions, "Institutional", null, !loading);
 
   // Student exam state
   const [answers, setAnswers] = useState<Record<string, string>>({});
@@ -94,21 +94,6 @@ function OrgWorkspaceContent() {
 
     loadExam();
   }, [codeParam]);
-
-  // Asset preloading
-  useEffect(() => {
-    if (questions.length > 0 && !isExamActive) {
-      setAssetStatus('checking');
-      preloadExamImages(questions, "Institutional", null, (loaded, total) => {
-        setAssetProgress({ loaded, total });
-      })
-        .then((res) => {
-          setAssetProgress(res);
-          setAssetStatus('ready');
-        })
-        .catch(() => setAssetStatus('ready'));
-    }
-  }, [questions, isExamActive]);
 
   // Fullscreen change detection & violations
   useEffect(() => {
@@ -226,6 +211,7 @@ function OrgWorkspaceContent() {
   }, [loading, isExamActive, timeLeft, testData, currentIndex, questions]);
 
   const handleStartExamFlow = async () => {
+    if (!assets.ready) return;
     try {
       if (document.documentElement.requestFullscreen) {
         await document.documentElement.requestFullscreen();
@@ -398,27 +384,7 @@ function OrgWorkspaceContent() {
 
           {/* Pre-Check Cards */}
           <div className="space-y-3 text-left">
-            {/* Asset Preloading Status */}
-            <div className="p-4 rounded-2xl bg-slate-950/80 border border-slate-800 flex items-center justify-between gap-3">
-              <div className="flex items-center gap-3">
-                <Puzzle size={18} className="text-purple-400 shrink-0" />
-                <div>
-                  <p className="text-xs font-bold text-white">Paper Diagrams & Assets</p>
-                  <p className="text-[11px] text-slate-400">
-                    {assetStatus === 'checking'
-                      ? `Preloading question diagrams (${assetProgress.loaded}/${assetProgress.total})...`
-                      : `${assetProgress.total > 0 ? `${assetProgress.total} question diagrams cached & ready for instant viewing.` : 'No diagram images required for this paper.'}`}
-                  </p>
-                </div>
-              </div>
-              <div>
-                {assetStatus === 'checking' ? (
-                  <span className="text-xs font-semibold text-slate-400 animate-pulse">Preloading...</span>
-                ) : (
-                  <span className="text-xs font-bold text-emerald-400 bg-emerald-500/10 px-2.5 py-1 rounded-full border border-emerald-500/20">✓ Ready</span>
-                )}
-              </div>
-            </div>
+            <ExamImageCheck assets={assets} dark />
 
             {/* Full Screen Mode Enforced */}
             <div className="p-4 rounded-2xl bg-slate-950/80 border border-slate-800 flex items-center justify-between gap-3">
@@ -461,7 +427,8 @@ function OrgWorkspaceContent() {
 
           <button
             onClick={handleStartExamFlow}
-            className="w-full py-4 rounded-2xl bg-gradient-to-r from-blue-600 via-indigo-600 to-rose-600 hover:from-blue-500 hover:to-rose-500 text-white text-xs sm:text-sm font-black uppercase tracking-wider shadow-lg shadow-indigo-500/25 transition flex items-center justify-center gap-2 cursor-pointer"
+            disabled={!assets.ready}
+            className="disabled:opacity-50 w-full py-4 rounded-2xl bg-gradient-to-r from-blue-600 via-indigo-600 to-rose-600 hover:from-blue-500 hover:to-rose-500 text-white text-xs sm:text-sm font-black uppercase tracking-wider shadow-lg shadow-indigo-500/25 transition flex items-center justify-center gap-2 cursor-pointer"
           >
             <Maximize2 size={16} />
             <span>Enter Full Screen & Start Examination</span>
@@ -571,7 +538,7 @@ function OrgWorkspaceContent() {
             {currentQ?.imageUrl && (
               <div className="p-4 rounded-2xl bg-slate-950/80 border border-slate-800 flex justify-center max-w-xl mx-auto">
                 <QuestionImage
-                  imageUrl={currentQ.imageUrl}
+                  imageUrl={assets.source(currentQ.imageUrl)}
                   examName="Institutional"
                   alt={`Question ${currentIndex + 1} Diagram`}
                 />

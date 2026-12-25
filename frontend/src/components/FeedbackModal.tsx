@@ -10,6 +10,7 @@ interface FeedbackModalProps {
   onClose: () => void;
 }
 
+
 const CATEGORIES = [
   "Bug Report",
   "Question Error",
@@ -98,6 +99,7 @@ export function FeedbackModal({ isOpen, onClose }: FeedbackModalProps) {
 
     if (!trimmedMessage) {
       setErrorMessage("Please enter a feedback message.");
+ 
       return;
     }
 

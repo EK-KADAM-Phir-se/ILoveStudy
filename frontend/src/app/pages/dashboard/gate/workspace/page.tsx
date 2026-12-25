@@ -10,7 +10,8 @@ const TestReviewModal = dynamic(() => import('@/src/components/TestReviewModal')
 });
 import { GateScientificCalculator } from '@/src/components/GateScientificCalculator';
 import { LatexRenderer } from '../../../../components/LatexRenderer';
-import { QuestionImage, preloadExamImages } from '@/src/components/QuestionImage';
+import { ExamImageCheck, useExamImages } from '@/src/components/ExamImageCheck';
+import { QuestionImage } from '@/src/components/QuestionImage';
 import { ReportErrorButton } from '@/src/components/ReportErrorButton';
 import { NtaQuestionButton, type NtaQuestionStatus } from '@/src/components/NtaQuestionButton';
 import { AccessibilityModal, type AccessibilitySettings } from '@/src/components/AccessibilityModal';
@@ -27,6 +28,7 @@ function GateWorkspaceContent() {
   const branch = searchParams.get('branch') || "ME";
 
   const {
+    activeShiftId,
     questions,
     currentQuestionIndex,
     setCurrentQuestionIndex,
@@ -47,8 +49,7 @@ function GateWorkspaceContent() {
   const [internetStatus, setInternetStatus] = useState<'checking' | 'connected' | 'limited' | 'disconnected'>('checking');
   const [extensionStatus, setExtensionStatus] = useState<'checking' | 'clean' | 'warning'>('checking');
   const [detectedExts, setDetectedExts] = useState<string[]>([]);
-  const [assetStatus, setAssetStatus] = useState<'checking' | 'ready'>('checking');
-  const [assetProgress, setAssetProgress] = useState<{ loaded: number; total: number }>({ loaded: 0, total: 0 });
+  const assets = useExamImages(questions, "Gate", year, !loading && activeShiftId === shiftId);
   const [countdown, setCountdown] = useState<number | null>(null);
 
   const [violationsCount, setViolationsCount] = useState<number>(0);
@@ -166,18 +167,6 @@ function GateWorkspaceContent() {
     }
     setDetectedExts(detectedExtensions);
     setExtensionStatus(detectedExtensions.length > 0 ? 'warning' : 'clean');
-
-    // 3. Diagram Preloader
-    setAssetStatus('checking');
-    try {
-      const res = await preloadExamImages(questions, "Gate", year, (loaded, total) => {
-        setAssetProgress({ loaded, total });
-      });
-      setAssetProgress(res);
-      setAssetStatus('ready');
-    } catch (err) {
-      setAssetStatus('ready');
-    }
   };
 
   useEffect(() => {
@@ -263,6 +252,7 @@ function GateWorkspaceContent() {
   }, [violationsCount, isExamActive, submitSuccess, isSubmitting]);
 
   const startExamAndEnableFullscreen = () => {
+    if (!assets.ready) return;
     if (document.documentElement.requestFullscreen) {
       document.documentElement.requestFullscreen().catch(err => {
         console.warn("Fullscreen request error:", err);
@@ -477,23 +467,7 @@ function GateWorkspaceContent() {
               <span className="text-xs font-extrabold text-emerald-700 bg-emerald-50 px-3 py-1 rounded-full border border-emerald-200">Passed</span>
             </div>
 
-            {/* Asset Preloader check card */}
-            <div className="bg-slate-50 border border-slate-200 p-4 rounded-2xl flex items-center justify-between shadow-xs">
-              <div className="flex items-center space-x-4">
-                <div className="p-2.5 bg-emerald-50 text-emerald-600 border border-emerald-200 rounded-xl">
-                  <FileText size={24} />
-                </div>
-                <div>
-                  <h3 className="text-sm font-extrabold text-slate-900">Paper Diagrams &amp; SVGs</h3>
-                  <p className="text-xs text-slate-600 font-medium">
-                    {assetStatus === 'checking'
-                      ? `Preloading diagram assets (${assetProgress.loaded}/${assetProgress.total})...`
-                      : `All 65 questions & diagram SVGs cached for 0ms loading.`}
-                  </p>
-                </div>
-              </div>
-              <span className="text-xs font-extrabold text-emerald-700 bg-emerald-50 px-3 py-1 rounded-full border border-emerald-200">Ready</span>
-            </div>
+            <ExamImageCheck assets={assets} />
 
             {/* Fullscreen Mode Auto-Enable Card */}
             <div className="bg-blue-50/70 border border-blue-200 p-4 rounded-2xl flex items-center justify-between shadow-xs">
@@ -513,7 +487,8 @@ function GateWorkspaceContent() {
 
           <div className="flex space-x-4 pt-4 border-t border-slate-200">
             <button
-              onClick={runPreChecks}
+              onClick={() => { assets.retry(); runPreChecks(); }}
+              disabled={countdown !== null}
               className="flex-1 bg-white hover:bg-slate-50 border border-slate-300 text-slate-700 font-extrabold py-3.5 px-4 rounded-2xl shadow-xs transition flex items-center justify-center space-x-2 cursor-pointer"
             >
               <span>Refresh Checks</span>
@@ -521,7 +496,7 @@ function GateWorkspaceContent() {
             
             <button
               onClick={startExamAndEnableFullscreen}
-              disabled={countdown !== null}
+              disabled={!assets.ready || countdown !== null}
               className="flex-[2] bg-blue-600 hover:bg-blue-700 disabled:opacity-50 text-white font-extrabold py-3.5 px-6 rounded-2xl shadow-md transition flex items-center justify-center space-x-2 cursor-pointer"
             >
               <span>{countdown !== null ? `Entering Exam in ${countdown}...` : 'Proceed & Enter Full Screen Exam →'}</span>
@@ -685,7 +660,7 @@ function GateWorkspaceContent() {
                 {currentQ.imageUrl && (
                   <div className="my-3 p-2 bg-slate-50 border border-slate-200 rounded max-w-xl">
                     <QuestionImage
-                      imageUrl={currentQ.imageUrl}
+                      imageUrl={assets.source(currentQ.imageUrl)}
                       examName="gate"
                       alt={`GATE Q${currentQuestionIndex + 1}`}
                       className="max-h-72 object-contain"

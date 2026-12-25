@@ -75,7 +75,7 @@ function JeeExamPageContent() {
     dbMatched.forEach((s: any)  => combined.push({ name: s.name, id: s.id }));
     combined.sort((a, b) => {
       const n = (s: string) => { const m = s.match(/^(\d+)/); return m ? +m[1] : 999; };
-      return n(a.name) - n(b.name);
+      return n(a.name) - n(b.name) || a.name.localeCompare(b.name);
     });
     return combined;
   };
@@ -97,7 +97,7 @@ function JeeExamPageContent() {
     setSelectedYear(year);
     if (year === "temp") {
       setActiveAttempt("temp");
-    } else if (year === 2026 && !isAdvanced) {
+    } else if (year === 2026 && !isAdvanced && !getShifts(year, "january").length) {
       setActiveAttempt("april");
     } else if (year === 2022) {
       setActiveAttempt("june");

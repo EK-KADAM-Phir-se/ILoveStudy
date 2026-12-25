@@ -1,0 +1,647 @@
+[
+  {
+    "name": "GATE",
+    "shifts": [
+      {
+        "id": "1452f7b4-e9cd-4759-abad-d59b08418f6c",
+        "name": "GATE 2025 Mechanical Engineering (ME)",
+        "date": "2025-02-01T09:00:00.000Z"
+      },
+      {
+        "id": "22180c26-725d-4d3e-b3f5-8e271dfe9524",
+        "name": "GATE 2024 Computer Science and Information Technology 1 (CS1)",
+        "date": "2024-02-03T09:00:00.000Z"
+      },
+      {
+        "id": "504ba4b8-e916-448e-8630-de78a3e5577b",
+        "name": "GATE 2025 Computer Science and Information Technology 2 (CS2)",
+        "date": "2025-02-01T00:00:00.000Z"
+      },
+      {
+        "id": "dc5ac28e-8514-4366-854b-1fd5526636eb",
+        "name": "GATE 2025 Computer Science and Information Technology 1 (CS1)",
+        "date": "2025-02-01T09:00:00.000Z"
+      }
+    ]
+  },
+  {
+    "name": "JEE Main",
+    "shifts": [
+      {
+        "id": "00a2f20b-a61d-4e3b-bd3d-2049396edb40",
+        "name": "23 Jan - Shift 1",
+        "date": "2026-01-23T03:30:00.000Z"
+      },
+      {
+        "id": "074e3b47-9586-4e9a-919b-0d926b26f393",
+        "name": "JEE Main 2021 (31 Aug Shift 1)",
+        "date": "2021-08-31T09:00:00.000Z"
+      },
+      {
+        "id": "0d8149c6-3553-450b-a323-0a20856b1e92",
+        "name": "JEE Main 2021 (01 Sep Shift 2)",
+        "date": "2021-09-01T15:00:00.000Z"
+      },
+      {
+        "id": "0fce9fc4-d3d3-47dd-8c36-51986d0bc910",
+        "name": "JEE Main 2023 (13 Apr Shift 2)",
+        "date": "2023-04-13T15:00:00.000Z"
+      },
+      {
+        "id": "1adbcdb4-afdf-4315-bc24-894080267bb2",
+        "name": "24 Jan - Shift 2",
+        "date": "2026-01-24T09:30:00.000Z"
+      },
+      {
+        "id": "1af03f77-24fc-4ac8-966d-f6053f1a0280",
+        "name": "23 Jan - Shift 2",
+        "date": "2026-01-23T09:30:00.000Z"
+      },
+      {
+        "id": "1d8a3f2e-2a88-486f-8740-afcf59f73da6",
+        "name": "04 Apr - Shift 2",
+        "date": "2026-04-04T09:30:00.000Z"
+      },
+      {
+        "id": "2a0b791f-eec5-46db-b6a8-050f2da8d097",
+        "name": "JEE Main 2021 (26 Aug Shift 1)",
+        "date": "2021-08-26T09:00:00.000Z"
+      },
+      {
+        "id": "32624fd6-f7f8-4c52-9915-37e921571ce9",
+        "name": "JEE Main 2022 (29 Jun Shift 1)",
+        "date": "2022-06-29T09:00:00.000Z"
+      },
+      {
+        "id": "3535dd17-6c94-4768-a9f6-fa3da4134c96",
+        "name": "JEE Main 2022 (28 Jun Shift 1)",
+        "date": "2022-06-28T09:00:00.000Z"
+      },
+      {
+        "id": "36bb403d-5e61-4452-87d6-b0c0878d7890",
+        "name": "02 Apr - Shift 1",
+        "date": "2026-04-02T03:30:00.000Z"
+      },
+      {
+        "id": "3cdd1ba5-b09d-48b2-8275-a494a9770c26",
+        "name": "JEE Main 2024 (30 Jan Shift 1)",
+        "date": "2024-01-30T09:00:00.000Z"
+      },
+      {
+        "id": "43a8f759-478e-4f4c-8551-0af039313a54",
+        "name": "JEE Main 2021 (27 Aug Shift 2)",
+        "date": "2021-08-27T15:00:00.000Z"
+      },
+      {
+        "id": "4a3dc369-3769-4be9-afc2-f11dc398c568",
+        "name": "06 Apr - Shift 2",
+        "date": "2026-04-06T09:30:00.000Z"
+      },
+      {
+        "id": "4d708b9e-c6f1-49af-8f3a-149a311f9d76",
+        "name": "29 Jan - Shift 1",
+        "date": "2025-01-29T09:00:00.000Z"
+      },
+      {
+        "id": "4e15db0e-9431-4ff1-a217-8a4b74d3998e",
+        "name": "JEE Main 2021 (27 Jul Shift 2)",
+        "date": "2021-07-27T15:00:00.000Z"
+      },
+      {
+        "id": "50004196-58d6-4e15-89e2-b198730354ad",
+        "name": "21 Jan - Shift 1",
+        "date": "2026-01-21T03:30:00.000Z"
+      },
+      {
+        "id": "52a72e20-c20d-4335-8ba2-026f88faa43d",
+        "name": "29 Jan - Shift 2",
+        "date": "2025-01-29T09:00:00.000Z"
+      },
+      {
+        "id": "54621517-2d07-4232-a7e9-e0aed4c22777",
+        "name": "JEE Main 2024 (05 Apr Shift 2)",
+        "date": "2024-04-05T15:00:00.000Z"
+      },
+      {
+        "id": "58b8b583-7a0c-459c-ac55-2e8405bacba6",
+        "name": "05 Apr - Shift 2",
+        "date": "2026-04-05T09:30:00.000Z"
+      },
+      {
+        "id": "5a3d0e64-a7be-485c-bb9a-24d9275b9902",
+        "name": "22 Jan - Shift 1",
+        "date": "2026-01-22T03:30:00.000Z"
+      },
+      {
+        "id": "5a82bb0c-8836-4603-b373-0f4837070b10",
+        "name": "28 Jan - Shift 1",
+        "date": "2025-01-28T09:00:00.000Z"
+      },
+      {
+        "id": "5b58d758-ace8-4518-b564-1c772f5523ba",
+        "name": "02 Apr - Shift 2",
+        "date": "2026-04-02T09:30:00.000Z"
+      },
+      {
+        "id": "5bc9bf9c-176f-4b56-90f6-b2264a4679fc",
+        "name": "JEE Main 2021 (25 Jul Shift 2)",
+        "date": "2021-07-25T15:00:00.000Z"
+      },
+      {
+        "id": "5e2fb3ab-8d1b-4825-97fa-17696c53e5ab",
+        "name": "JEE Main 2022 (26 Jun Shift 1)",
+        "date": "2022-06-26T09:00:00.000Z"
+      },
+      {
+        "id": "61adbd3d-a7d8-4800-bb17-5372849731a9",
+        "name": "JEE Main 2024 (29 Jan Shift 2)",
+        "date": "2024-01-29T15:00:00.000Z"
+      },
+      {
+        "id": "62cc4cf0-104d-4ce1-9bfd-d9939c8b765d",
+        "name": "22 Jan - Shift 1",
+        "date": "2025-01-22T09:00:00.000Z"
+      },
+      {
+        "id": "6375f3df-f848-4967-9ef6-8695edbde70a",
+        "name": "JEE Main 2024 (04 Apr Shift 1)",
+        "date": "2024-04-04T09:00:00.000Z"
+      },
+      {
+        "id": "678acee6-016b-4e96-9178-5cf998a3e99f",
+        "name": "28 Jan - Shift 2",
+        "date": "2026-01-28T09:30:00.000Z"
+      },
+      {
+        "id": "68b380cb-4826-4497-8e41-0adf41228845",
+        "name": "JEE Main 2023 (08 Apr Shift 2)",
+        "date": "2023-04-08T15:00:00.000Z"
+      },
+      {
+        "id": "690c0eaa-a411-41cc-bfb2-48dbaf954ef6",
+        "name": "08 Apr - Shift 2",
+        "date": "2026-04-08T09:30:00.000Z"
+      },
+      {
+        "id": "7d1e5201-00f8-42d6-be26-557429fb63f6",
+        "name": "JEE Main 2021 (27 Jul Shift 1)",
+        "date": "2021-07-27T09:00:00.000Z"
+      },
+      {
+        "id": "7edddb79-a3df-4e65-8594-1af1650bb3b6",
+        "name": "JEE Main 2024 (31 Jan Shift 2)",
+        "date": "2024-01-31T15:00:00.000Z"
+      },
+      {
+        "id": "809313a0-3f4b-4a95-899d-5c0d8629ea95",
+        "name": "23 Jan - Shift 1",
+        "date": "2025-01-23T09:00:00.000Z"
+      },
+      {
+        "id": "80ad894d-3180-47d7-9e7f-3924cda9e81d",
+        "name": "21 Jan - Shift 2",
+        "date": "2026-01-21T09:30:00.000Z"
+      },
+      {
+        "id": "83b0831a-c2a8-4f7f-9099-e4911d149968",
+        "name": "22 Jan - Shift 2",
+        "date": "2025-01-22T09:00:00.000Z"
+      },
+      {
+        "id": "85c4bcb9-74e5-43ad-888c-0c2c1d498637",
+        "name": "JEE Main 2024 (01 Feb Shift 2)",
+        "date": "2024-02-01T15:00:00.000Z"
+      },
+      {
+        "id": "86f89e56-5f5b-4350-8974-49dfbd59233f",
+        "name": "JEE Main 2023 (08 Apr Shift 1)",
+        "date": "2023-04-08T09:00:00.000Z"
+      },
+      {
+        "id": "910adda3-e772-4792-a426-3ee4fb3d4685",
+        "name": "JEE Main 2023 (10 Apr Shift 2)",
+        "date": "2023-04-10T15:00:00.000Z"
+      },
+      {
+        "id": "9670c681-df47-4af4-9017-ad8bbb8546b7",
+        "name": "JEE Main 2023 (24 Jan Shift 2)",
+        "date": "2023-01-24T15:00:00.000Z"
+      },
+      {
+        "id": "98b50208-f8e5-4366-bfe8-a667c3bc137c",
+        "name": "JEE Main 2024 (06 Apr Shift 1)",
+        "date": "2024-04-06T09:00:00.000Z"
+      },
+      {
+        "id": "a16b1542-bebb-4561-a1a0-1f753f426f2b",
+        "name": "24 Jan - Shift 1",
+        "date": "2026-01-24T03:30:00.000Z"
+      },
+      {
+        "id": "a1e06e60-bfd6-4304-b5a6-d5798936556c",
+        "name": "JEE Main 2022 (27 Jun Shift 2)",
+        "date": "2022-06-27T15:00:00.000Z"
+      },
+      {
+        "id": "a6b0ce95-f917-41b3-a981-e436a41e5f52",
+        "name": "JEE Main 2022 (28 Jun Shift 2)",
+        "date": "2022-06-28T15:00:00.000Z"
+      },
+      {
+        "id": "af77ceae-d2a7-40b6-85e8-5979072a02ab",
+        "name": "28 Jan - Shift 1",
+        "date": "2026-01-28T03:30:00.000Z"
+      },
+      {
+        "id": "b1db4e08-cd03-4b89-bbd7-9e31f5c6df4d",
+        "name": "04 Apr - Shift 1",
+        "date": "2026-04-04T03:30:00.000Z"
+      },
+      {
+        "id": "b76b325e-41db-47b2-94fd-fb6a7ee46bce",
+        "name": "05 Apr - Shift 1",
+        "date": "2026-04-05T03:30:00.000Z"
+      },
+      {
+        "id": "b95934ea-820d-4d15-a562-903934a91bc4",
+        "name": "23 Jan - Shift 2",
+        "date": "2025-01-23T09:00:00.000Z"
+      },
+      {
+        "id": "bba2932d-40fc-4c6d-a0aa-3e720fce359c",
+        "name": "JEE Main 2024 (08 Apr Shift 1)",
+        "date": "2024-04-08T09:00:00.000Z"
+      },
+      {
+        "id": "c17dda3d-ceab-41bd-aa37-d743f38741a2",
+        "name": "06 Apr - Shift 1",
+        "date": "2026-04-06T03:30:00.000Z"
+      },
+      {
+        "id": "c2e35bec-5b97-40fc-a65b-a43c81b9f5e3",
+        "name": "JEE Main 2024 (09 Apr Shift 2)",
+        "date": "2024-04-09T15:00:00.000Z"
+      },
+      {
+        "id": "d1310163-608d-4e10-a361-f83ed8f6b1bb",
+        "name": "JEE Main 2024 (27 Jan Shift 1)",
+        "date": "2024-01-27T09:00:00.000Z"
+      },
+      {
+        "id": "d3c70e0f-7204-4d98-a1ae-223ca3656b74",
+        "name": "JEE Main 2024 (27 Jan Shift 2)",
+        "date": "2024-01-27T15:00:00.000Z"
+      },
+      {
+        "id": "d9308f60-12b3-4a24-a577-22ab2d4856f8",
+        "name": "JEE Main 2024 (31 Jan Shift 1)",
+        "date": "2024-01-31T09:00:00.000Z"
+      },
+      {
+        "id": "dedd1e5e-77cc-499e-ae69-660195ef4cb7",
+        "name": "JEE Main 2024 (01 Feb Shift 1)",
+        "date": "2024-02-01T09:00:00.000Z"
+      },
+      {
+        "id": "e7636a98-b459-4f0f-bb7a-c519ec0f135c",
+        "name": "28 Jan - Shift 2",
+        "date": "2025-01-28T09:00:00.000Z"
+      },
+      {
+        "id": "ec2dc5c5-6c4d-44db-9c83-ef4cf6b1ec6b",
+        "name": "24 Jan - Shift 1",
+        "date": "2025-01-24T09:00:00.000Z"
+      },
+      {
+        "id": "f8fbe2f9-757e-4cdb-87ed-3f149a3f3356",
+        "name": "JEE Main 2021 (26 Aug Shift 2)",
+        "date": "2021-08-26T15:00:00.000Z"
+      },
+      {
+        "id": "fb83c8b1-3bd4-48b9-9332-8671afa2f6c0",
+        "name": "JEE Main 2023 (10 Apr Shift 1)",
+        "date": "2023-04-10T09:00:00.000Z"
+      },
+      {
+        "id": "fdbe77f9-ea4c-41ec-b25b-c4ead4b39234",
+        "name": "22 Jan - Shift 2",
+        "date": "2026-01-22T09:30:00.000Z"
+      }
+    ]
+  },
+  {
+    "name": "NEET",
+    "shifts": [
+      {
+        "id": "1232ee55-7423-45af-b24f-11e4d1588e7c",
+        "name": "NEET 2024",
+        "date": "2024-05-05T14:00:00.000Z"
+      },
+      {
+        "id": "1940279f-bdcc-43f1-9b97-078204cb7a99",
+        "name": "NEET 2020",
+        "date": "2020-09-13T14:00:00.000Z"
+      },
+      {
+        "id": "2a424fdd-ac66-489c-9ab9-cf62358302c8",
+        "name": "NEET 2023",
+        "date": "2023-05-07T14:00:00.000Z"
+      },
+      {
+        "id": "47f03c6c-cebd-4086-85e2-c0fff25ca9b3",
+        "name": "NEET 2018",
+        "date": "2018-05-06T14:00:00.000Z"
+      },
+      {
+        "id": "491137ae-22d1-4ecf-867b-7ec6152f2732",
+        "name": "NEET 2017",
+        "date": "2017-05-07T14:00:00.000Z"
+      },
+      {
+        "id": "4d97156e-946a-459a-9ee5-49ca969eb7b6",
+        "name": "NEET 2022",
+        "date": "2022-07-17T14:00:00.000Z"
+      },
+      {
+        "id": "a0340c7f-bd3d-4418-83b7-c21488765977",
+        "name": "NEET 2021",
+        "date": "2021-09-12T14:00:00.000Z"
+      },
+      {
+        "id": "ba608eb7-ff15-4abb-909b-bbe8b0c241c7",
+        "name": "NEET 2025",
+        "date": "2025-05-04T14:00:00.000Z"
+      },
+      {
+        "id": "d11e2768-890c-4a9e-9599-5ae9bbbf4bb6",
+        "name": "NEET 2019",
+        "date": "2019-05-05T14:00:00.000Z"
+      },
+      {
+        "id": "e2a0df0c-aa55-4994-95bd-1a763fa83383",
+        "name": "NEET 2026 (Re-Exam)",
+        "date": "2026-06-21T14:00:00.000Z"
+      },
+      {
+        "id": "f46e501d-d728-47cd-924f-e8225d31815b",
+        "name": "NEET 2016",
+        "date": "2016-05-01T14:00:00.000Z"
+      },
+      {
+        "id": "ffa82bdf-82e3-4d3e-98ff-bedb64372809",
+        "name": "NEET 2026",
+        "date": "2026-05-03T14:00:00.000Z"
+      }
+    ]
+  },
+  {
+    "name": "SSC CGL",
+    "shifts": [
+      {
+        "id": "0513cda5-7eeb-421e-aae2-7d0599eb0df3",
+        "name": "17 Sep - Shift 3",
+        "date": "2024-09-17T09:00:00.000Z"
+      },
+      {
+        "id": "13011e4c-3e21-4ca8-bc3e-787db0479566",
+        "name": "24 Sep - Shift 3",
+        "date": "2024-09-24T09:00:00.000Z"
+      },
+      {
+        "id": "13b668d7-76aa-4788-8960-8c9f15a039e6",
+        "name": "26 Sep - Shift 2",
+        "date": "2024-09-26T09:00:00.000Z"
+      },
+      {
+        "id": "159f943e-6369-411a-a1d7-6e0c8df10d7e",
+        "name": "23 Sep - Shift 3",
+        "date": "2024-09-23T09:00:00.000Z"
+      },
+      {
+        "id": "17e1ebdf-a804-432b-bbdb-3778d4bb03ee",
+        "name": "19 Sep - Shift 3",
+        "date": "2024-09-19T09:00:00.000Z"
+      },
+      {
+        "id": "192e3433-1f97-40e0-b2dc-261d958ff217",
+        "name": "18 Sep - Shift 1",
+        "date": "2024-09-18T09:00:00.000Z"
+      },
+      {
+        "id": "1b1fe4fa-000a-4467-a1d5-4e5c31a3b67e",
+        "name": "9 Sep - Shift 1",
+        "date": "2024-09-09T09:00:00.000Z"
+      },
+      {
+        "id": "22bfafa9-4f48-4c1d-8791-25294a1bae02",
+        "name": "26 Sep - Shift 3",
+        "date": "2024-09-26T09:00:00.000Z"
+      },
+      {
+        "id": "2392a825-f7da-4cb8-9998-4f9518d29b4f",
+        "name": "13 Sep - Shift 2",
+        "date": "2024-09-13T09:00:00.000Z"
+      },
+      {
+        "id": "2c215598-f5a5-4e49-adba-76ccd793f496",
+        "name": "17 Sep - Shift 2",
+        "date": "2024-09-17T09:00:00.000Z"
+      },
+      {
+        "id": "3e0bce40-0061-422a-9aa4-a04811a9bbfa",
+        "name": "18 Sep - Shift 3",
+        "date": "2024-09-18T09:00:00.000Z"
+      },
+      {
+        "id": "4ac6f2f4-420f-4639-ba55-ade21070596e",
+        "name": "23 Sep - Shift 1",
+        "date": "2024-09-23T09:00:00.000Z"
+      },
+      {
+        "id": "4d5029cf-8199-4b8c-82bd-b10b46eca02b",
+        "name": "11 Sep - Shift 1",
+        "date": "2024-09-11T09:00:00.000Z"
+      },
+      {
+        "id": "59ed7091-457f-44ba-9599-3bd67917a49b",
+        "name": "17 Sep - Shift 1",
+        "date": "2024-09-17T09:00:00.000Z"
+      },
+      {
+        "id": "5b6f05fc-cd2c-4f36-90b6-1ee9d906e62c",
+        "name": "9 Sep - Shift 3",
+        "date": "2024-09-09T09:00:00.000Z"
+      },
+      {
+        "id": "5ea8cdce-a5d0-451f-a122-0e1b5495bcab",
+        "name": "25 Sep - Shift 3",
+        "date": "2024-09-25T09:00:00.000Z"
+      },
+      {
+        "id": "5f30de55-1a4a-4a3a-97d3-494ad3dc4de1",
+        "name": "26 Sep - Shift 1",
+        "date": "2024-09-26T09:00:00.000Z"
+      },
+      {
+        "id": "5ff49146-142e-49eb-82b9-7a81a6e89ee3",
+        "name": "12 Sept 2025 - Shift 1",
+        "date": "2025-09-12T09:00:00.000Z"
+      },
+      {
+        "id": "629812d3-8817-40fc-b487-b8aa57ecdb68",
+        "name": "19 Sep - Shift 2",
+        "date": "2024-09-19T09:00:00.000Z"
+      },
+      {
+        "id": "67312bad-8236-4783-9d47-980d2957b5ac",
+        "name": "19 Sep - Shift 1",
+        "date": "2024-09-19T09:00:00.000Z"
+      },
+      {
+        "id": "6cd911d5-4a9a-4208-9627-8e36f2fc9de3",
+        "name": "10 Sep - Shift 1",
+        "date": "2024-09-10T09:00:00.000Z"
+      },
+      {
+        "id": "78fdfe4e-f956-40bc-bf85-162fa53323ff",
+        "name": "12 Sep - Shift 2",
+        "date": "2024-09-12T09:00:00.000Z"
+      },
+      {
+        "id": "7984423f-9e12-4e2e-9f57-1655cb5ee759",
+        "name": "12 Sept 2025 - Shift 2",
+        "date": "2025-09-12T12:00:00.000Z"
+      },
+      {
+        "id": "8793a46e-f3a2-4269-9c32-8bdde38e82a6",
+        "name": "9 Sep - Shift 2",
+        "date": "2024-09-09T09:00:00.000Z"
+      },
+      {
+        "id": "88c91f0f-e115-4be6-b991-496533420003",
+        "name": "10 Sep - Shift 3",
+        "date": "2024-09-10T09:00:00.000Z"
+      },
+      {
+        "id": "8fa784d2-f357-4862-bf9c-f9534084883a",
+        "name": "24 Sep - Shift 2",
+        "date": "2024-09-24T09:00:00.000Z"
+      },
+      {
+        "id": "97bec624-b0e3-414f-958a-40384f92341f",
+        "name": "18 Sep - Shift 2",
+        "date": "2024-09-18T09:00:00.000Z"
+      },
+      {
+        "id": "9f223a78-4d7e-4d7a-864f-443a6c9a7ecb",
+        "name": "12 Sep - Shift 1",
+        "date": "2024-09-12T09:00:00.000Z"
+      },
+      {
+        "id": "9f430216-274b-402a-8321-f909f51bc860",
+        "name": "12 Sept 2025 - Shift 3",
+        "date": "2025-09-12T15:00:00.000Z"
+      },
+      {
+        "id": "a4ebb365-4032-4742-9d0e-c7d3261d3510",
+        "name": "25 Sep - Shift 2",
+        "date": "2024-09-25T09:00:00.000Z"
+      },
+      {
+        "id": "b313639a-b316-4247-ba67-d696ae1d1387",
+        "name": "12 Sep - Shift 3",
+        "date": "2024-09-12T09:00:00.000Z"
+      },
+      {
+        "id": "b354c460-ff01-4ed0-8ad6-6d1aec3fd0c1",
+        "name": "23 Sep - Shift 2",
+        "date": "2024-09-23T09:00:00.000Z"
+      },
+      {
+        "id": "bf56902e-a9d4-4ce3-afae-d972277b880f",
+        "name": "13 Sep - Shift 1",
+        "date": "2024-09-13T09:00:00.000Z"
+      },
+      {
+        "id": "bfbce9bf-77bc-40ce-b890-bd2363e85c12",
+        "name": "11 Sep - Shift 3",
+        "date": "2024-09-11T09:00:00.000Z"
+      },
+      {
+        "id": "c9802c02-13b4-4748-8f02-13fdb0a33517",
+        "name": "25 Sep - Shift 1",
+        "date": "2024-09-25T09:00:00.000Z"
+      },
+      {
+        "id": "cbf8c246-f6bb-40ff-8422-897754bc1538",
+        "name": "10 Sep - Shift 2",
+        "date": "2024-09-10T09:00:00.000Z"
+      },
+      {
+        "id": "cfaa110a-b4c9-4127-aefa-4bb0446aefd2",
+        "name": "13 Sep - Shift 3",
+        "date": "2024-09-13T09:00:00.000Z"
+      },
+      {
+        "id": "d62c5353-8359-4b19-bbf5-38fdf8ee09cc",
+        "name": "11 Sep - Shift 2",
+        "date": "2024-09-11T09:00:00.000Z"
+      },
+      {
+        "id": "e4db83ab-5dca-4ac0-8a80-93706ccbe968",
+        "name": "24 Sep - Shift 1",
+        "date": "2024-09-24T09:00:00.000Z"
+      }
+    ]
+  },
+  {
+    "name": "SSC Stenographer",
+    "shifts": [
+      {
+        "id": "168a01b4-13d9-408b-9552-8fb60a64b8c4",
+        "name": "8 Aug - Shift 3",
+        "date": "2025-08-08T16:00:00.000Z"
+      },
+      {
+        "id": "3e6fb085-09cf-4232-8bbf-02393c4316c6",
+        "name": "7 Aug - Shift 2",
+        "date": "2025-08-07T12:30:00.000Z"
+      },
+      {
+        "id": "5d62b8b4-0ae4-4bf7-a1eb-0cf8963d4679",
+        "name": "8 Aug - Shift 2",
+        "date": "2025-08-08T12:30:00.000Z"
+      },
+      {
+        "id": "68ac9111-6375-46ad-abdc-78c123ff2d36",
+        "name": "8 Aug - Shift 1",
+        "date": "2025-08-08T09:00:00.000Z"
+      },
+      {
+        "id": "882a5d4e-0da4-4555-91fa-adecdd96f284",
+        "name": "7 Aug - Shift 3",
+        "date": "2025-08-07T16:00:00.000Z"
+      },
+      {
+        "id": "c17b8954-daef-4869-833c-c3927a93ac07",
+        "name": "7 Aug - Shift 1",
+        "date": "2025-08-07T09:00:00.000Z"
+      },
+      {
+        "id": "d18b7471-b1de-48a0-bb91-aaa3bed5c803",
+        "name": "6 Aug - Shift 2",
+        "date": "2025-08-06T14:00:00.000Z"
+      },
+      {
+        "id": "d311f282-9b7b-45e0-befb-f930471e426f",
+        "name": "6 Aug - Shift 1",
+        "date": "2025-08-06T09:00:00.000Z"
+      },
+      {
+        "id": "e801d0d4-c873-42ba-86de-958bd2c6f390",
+        "name": "6 Aug - Shift 3",
+        "date": "2025-08-06T17:00:00.000Z"
+      }
+    ]
+  }
+]
